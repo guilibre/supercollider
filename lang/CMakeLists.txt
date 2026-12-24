@@ -76,7 +76,6 @@ set(sclang_sources
     ${CMAKE_SOURCE_DIR}/common/Samp.cpp
     ${CMAKE_SOURCE_DIR}/common/SC_AllocPool.cpp
     ${CMAKE_SOURCE_DIR}/common/SC_StringBuffer.cpp
-    ${CMAKE_SOURCE_DIR}/common/SC_StringParser.cpp
     ${CMAKE_SOURCE_DIR}/common/SC_TextUtils.cpp
     ${CMAKE_SOURCE_DIR}/common/SC_Codecvt.cpp # needed on Windows
     ${LOCALSOCK_UTIL_FILE}
@@ -372,6 +371,11 @@ add_executable(sclang LangSource/sclang_main.cpp ${RES_FILES})
 
 target_link_libraries(sclang PRIVATE libsclang ${ICU_LIBRARIES})
 target_compile_definitions(sclang PUBLIC USE_SC_TERMINAL_CLIENT)
+
+# sclang's entry point is wmain on Windows, see cmdLineFuncs.cpp.
+if(WIN32 AND NOT MSVC)
+    target_link_options(sclang PRIVATE -municode)
+endif()
 
 if(LTO)
     target_compile_definitions(libsclang PRIVATE "-flto -flto-report")
